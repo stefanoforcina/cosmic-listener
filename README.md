@@ -7,9 +7,15 @@
 Cosmic Listener combines scientific data processing with an interactive interface, allowing users to explore radio signals, analyze spectra, and identify anomalies that may indicate non-random patterns.
 The application is built to support both exploratory analysis and structured signal detection pipelines.
 
-Core Features
+<b>Data Source</b>
 
-Automatic Signal Detection
+Cosmic Listener processes radio astronomy data provided by the Breakthrough Listen initiative.
+Breakthrough Listen is a scientific program dedicated to searching for signs of extraterrestrial intelligence by collecting and analyzing vast amounts of radio signal data from space.
+The application interacts with publicly available datasets through the official Breakthrough Listen APIs, enabling automated querying, downloading, and analysis of observational data.
+This integration allows Cosmic Listener to work with real scientific data used in SETI research.
+
+<h5><b>Core Features</b></h5>
+<b>Automatic Signal Detection</b>
 
 - Batch download and analysis of datasets
 - Signal detection based on configurable SNR thresholds
@@ -21,45 +27,45 @@ Automatic Signal Detection
 - Direct inspection of signal behavior
 - Custom analysis workflows
 
-Signal Visualization
+<b>Signal Visualization</b>
 
 - Waterfall plots
 - Spectral analysis
 - Light curve visualization
 - Channel-based statistics
 
-Target Exploration (Aladin Integration)
+<b>Target Exploration (Aladin Integration)</b>
 
 - Visualization of astronomical targets
 - Sky context exploration using Aladin Lite
 - Coordinate-based target analysis
 - Interactive sky viewer embedded in the application
 
-Data Management & Export
+<b>Data Management & Export</b>
 
 - Organized dataset handling
 - Export results for external analysis
 - Logging and reproducibility of analysis sessions
 
-Architecture
+<b>Architecture</b>
 
 - Core layer: data processing, signal analysis, file management
 - UI layer: PyQt-based interface with modular tabs
 - Visualization layer: plotting and interactive views
 
-Getting Started
+<b>Getting Started</b>
 
 - git clone https://github.com/stefanoforcina/cosmic-listener.git
 - cd cosmic-listener
 - python main.py
 
-Use Cases
+<b>Use Cases</b>
 
 - Radio astronomy signal exploration
 - SETI-oriented anomaly detection
 - Educational demonstrations of signal processing
 - Experimental data analysis workflows
 
-Status
+<b>Status</b>
 
-Active development — features and workflows are continuously evolving.
+<i>Active development — features and workflows are continuously evolving.</i>
