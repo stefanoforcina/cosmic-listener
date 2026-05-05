@@ -14,7 +14,7 @@ Breakthrough Listen is a scientific program dedicated to searching for signs of 
 The application interacts with publicly available datasets through the official Breakthrough Listen APIs, enabling automated querying, downloading, and analysis of observational data.
 This integration allows Cosmic Listener to work with real scientific data used in SETI research.
 
-<h5><b>Core Features</b></h5>
+<h3><b>Core Features</b></h3>
 <b>Automatic Signal Detection</b>
 
 - Batch download and analysis of datasets
