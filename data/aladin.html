@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+    <head>
+        <meta
+            name="viewport"
+            content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no"
+        />
+        <link
+            rel="stylesheet"
+            href="https://aladin.cds.unistra.fr/AladinLite/api/v3/latest/aladin.css"
+        />
+        <style>
+            html,
+            body {
+                margin: 0;
+                height: 100%;
+                overflow: hidden;
+            }
+        </style>
+    </head>
+    <body style="margin: 0">
+        <div id="aladin-lite-div" style="width: 100%; height: 100%"></div>
+        <script src="https://aladin.cds.unistra.fr/AladinLite/api/v3/latest/aladin.js"></script>
+        <script>
+            window.aladin = null;
+            window.pendingCoords = null;
+            A.init.then(() => {
+                window.aladin = A.aladin("#aladin-lite-div", {
+                    survey: "P/DSS2/color",
+                    fov: 60,
+                });
+                // se Python ha già mandato coordinate
+                if (window.pendingCoords) {
+                    moveTo(window.pendingCoords.ra, window.pendingCoords.dec);
+                }
+            });
+
+            function moveTo(ra, dec) {
+                if (!window.aladin) return;
+                console.log("MOVE:", ra, dec);
+                window.aladin.gotoRaDec(ra, dec);
+                let catalog = A.catalog();
+                window.aladin.addCatalog(catalog);
+                catalog.addSources([A.marker(ra, dec)]);
+            }
+            // funzione chiamata da Python
+            window.setCoords = function (ra, dec) {
+                if (window.aladin) {
+                    moveTo(ra, dec);
+                } else {
+                    window.pendingCoords = { ra: ra, dec: dec };
+                }
+            };
+        </script>
+    </body>
+</html>

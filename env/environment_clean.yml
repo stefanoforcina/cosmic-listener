@@ -1,0 +1,6 @@
+name: space
+channels:
+  - defaults
+dependencies:
+  - python=3.11
+prefix: /home/stefano/miniconda3/envs/space
