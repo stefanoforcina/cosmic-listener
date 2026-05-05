@@ -44,9 +44,10 @@ Architecture
 - Visualization layer: plotting and interactive views
 
 Getting Started
-git clone https://github.com/stefanoforcina/cosmic-listener.git
-cd cosmic-listener
-python main.py
+
+- git clone https://github.com/stefanoforcina/cosmic-listener.git
+- cd cosmic-listener
+- python main.py
 
 Use Cases
 
