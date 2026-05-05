@@ -1,8 +1,8 @@
 # Cosmic Listener
 ![Version](https://img.shields.io/badge/version-v1.0-8ec07c)
-![Python](https://img.shields.io/badge/Python-3.11-blue)
-![Status](https://img.shields.io/badge/status-active-success)
-![License](https://img.shields.io/badge/license-none-lightgrey)
+![Python](https://img.shields.io/badge/Python-3.11-83a598)
+![Status](https://img.shields.io/badge/status-active-fabd2f)
+![License](https://img.shields.io/badge/license-private-lightgrey)
 
 <p align="center">
   <img src="images/logo.png" width="400">
