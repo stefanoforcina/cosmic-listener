@@ -44,7 +44,7 @@ class App(QMainWindow):
     def __init__(self):
         super().__init__()
         self.set_dark_theme()
-        self.setWindowTitle("Cosmic Listener")
+        self.setWindowTitle("Cosmic Listener v1.0")
         self.setWindowIcon(QIcon("images/favicon.ico"))
         self.resize(1200, 800)
         self._wf = None
