@@ -17,7 +17,6 @@ This integration allows Cosmic Listener to work with real scientific data used i
 <h3><b>Core Features</b></h3><hr>
 <b>Automatic Signal Detection</b>
 
-
 - Batch download and analysis of datasets
 - Signal detection based on configurable SNR thresholds
 - Identification of consecutive channel anomalies
