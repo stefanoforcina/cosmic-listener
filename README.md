@@ -1,4 +1,5 @@
 # Cosmic Listener
+![Version](https://img.shields.io/badge/version-v1.0-8ec07c)
 
 <p align="center">
   <img src="images/logo.png" width="400">
