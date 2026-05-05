@@ -1,5 +1,9 @@
 # Cosmic Listener
 
+<p align="center">
+  <img src="images/logo.png" width="200">
+</p>
+
 Cosmic Listener combines scientific data processing with an interactive interface, allowing users to explore radio signals, analyze spectra, and identify anomalies that may indicate non-random patterns.
 The application is built to support both exploratory analysis and structured signal detection pipelines.
 
