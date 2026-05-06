@@ -1,4 +1,5 @@
 # Cosmic Listener
+
 ![Version](https://img.shields.io/badge/version-v1.0-8ec07c)
 ![Python](https://img.shields.io/badge/Python-3.11-83a598)
 ![Status](https://img.shields.io/badge/status-active-fabd2f)
@@ -73,3 +74,14 @@ This integration allows Cosmic Listener to work with real scientific data used i
 <b>Status</b>
 
 <i>Active development — features and workflows are continuously evolving.</i>
+
+<h3><b>Screenshot</b></h3><hr>
+
+<img src="Screenshot_1.png" width="100%">
+<img src="Screenshot_2.png" width="100%">
+<img src="Screenshot_3.png" width="100%">
+<img src="Screenshot_4.png" width="100%">
+<img src="Screenshot_5.png" width="100%">
+<img src="Screenshot_6.png" width="100%">
+<img src="Screenshot_7.png" width="100%">
+<img src="Screenshot_8.png" width="100%">
