@@ -93,7 +93,7 @@ This integration allows Cosmic Listener to work with real scientific data used i
 
 <p><i>Active development — features and workflows are continuously evolving.</i></p>
 
-<h3><b>Suggested Workflow</b></h3>
+<h3><b>Suggested Workflow</b></h3><hr>
 <p>The software is designed around a two-step analysis workflow.</p>
 <p><b>1. Automatic Analysis</b></p>
 <p>Start with the Automatic tab to quickly download and analyze a large number of .fil files from the SETI Open Data archive.<br>
