@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QProgressBar,
     QPushButton,
+    QSizePolicy,
     QSpinBox,
     QTextEdit,
     QVBoxLayout,
@@ -198,9 +199,11 @@ class AutomaticAnalysisTab(QWidget):
 
         # Button
         btn_row = QHBoxLayout()
-        btn_row.addStretch()
+        btn_row.setContentsMargins(0, 8, 0, 8)
+        btn_row.setAlignment(Qt.AlignmentFlag.AlignLeft)
         self.btn_start = QPushButton(f"{u.RUN} Start download and analyze")
         self.btn_start.clicked.connect(start_callback)
+        self.btn_start.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         btn_row.addWidget(self.btn_start)
         layout.addLayout(btn_row)
 

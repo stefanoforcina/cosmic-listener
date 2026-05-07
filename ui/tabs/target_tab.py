@@ -11,7 +11,7 @@ from ui.widgets.sky_viewer import SkyViewer
 class TargetTab(QWidget):
     def __init__(self):
         super().__init__()
-        self.label_title = QLabel(f"{u.TARGET} Target Coordinates")
+        self.label_title = QLabel("Target Coordinates")
         self.label_ra = QLabel("RA: -")
         self.label_dec = QLabel("Dec: -")
         self.label_status = QLabel(f"Status: {u.WARN} No target loaded")

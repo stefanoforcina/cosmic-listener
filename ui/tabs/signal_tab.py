@@ -3,9 +3,10 @@ from matplotlib.lines import Line2D
 from PySide6.QtWidgets import (
     QDoubleSpinBox,
     QFormLayout,
-    QGroupBox,
+    QHBoxLayout,
     QLabel,
     QPushButton,
+    QSizePolicy,
     QSpinBox,
     QTextEdit,
     QVBoxLayout,
@@ -23,25 +24,37 @@ class SignalDetectionTab(QWidget):
         layout = QVBoxLayout()
 
         # Parameters
-        grp_params = QGroupBox("Detection parameters")
+        title = QLabel("Detection parameters")
+        grp_params = QWidget()
         form = QFormLayout()
-
         self.spin_soglia = QDoubleSpinBox()
         self.spin_soglia.setRange(1.0, 20.0)
         self.spin_soglia.setValue(3.0)
         self.spin_soglia.setSuffix("  σ (sigma)")
         self.spin_soglia.setFixedWidth(200)
-        form.addRow("SNR threshold:", self.spin_soglia)
-
+        row_snr = QHBoxLayout()
+        row_snr.addWidget(QLabel("SNR threshold"))
+        row_snr.addWidget(self.spin_soglia)
+        row_snr.addStretch()
+        form.addRow(row_snr)
         self.spin_min_canali = QSpinBox()
         self.spin_min_canali.setRange(1, 100)
         self.spin_min_canali.setValue(1)
         self.spin_min_canali.setFixedWidth(200)
-        form.addRow("Min consecutive channels:", self.spin_min_canali)
-
+        row_canali = QHBoxLayout()
+        row_canali.addWidget(QLabel("Min consecutive channels"))
+        row_canali.addWidget(self.spin_min_canali)
+        row_canali.addStretch()
+        form.addRow(row_canali)
+        btn_row = QHBoxLayout()
+        btn_row.setContentsMargins(0, 8, 0, 8)
         self.btn_rileva = QPushButton(f"{u.SEARCH} Detect signals")
-        self.btn_rileva.setFixedWidth(200)
-        form.addRow(self.btn_rileva)
+        self.btn_rileva.setSizePolicy(
+            QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed
+        )
+        btn_row.addWidget(self.btn_rileva)
+        btn_row.addStretch()
+        form.addRow(btn_row)
         grp_params.setLayout(form)
 
         # Results
@@ -52,6 +65,7 @@ class SignalDetectionTab(QWidget):
         # Canvas for displaying peaks
         self.canvas_picchi = PlotCanvas(figsize=(8, 3))
 
+        layout.addWidget(title)
         layout.addWidget(grp_params)
         layout.addWidget(QLabel("Detected signals:"))
         layout.addWidget(self.result_text)
