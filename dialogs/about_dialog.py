@@ -47,6 +47,7 @@ class AboutDialog(QDialog):
         # Close button
         btn_close = QPushButton("Close")
         btn_close.clicked.connect(self.close)
+
         layout.addStretch()
         layout.addWidget(logo)
         layout.addWidget(title)
@@ -54,4 +55,5 @@ class AboutDialog(QDialog):
         layout.addWidget(text)
         layout.addStretch()
         layout.addWidget(btn_close)
+
         self.setLayout(layout)
