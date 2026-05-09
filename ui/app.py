@@ -27,7 +27,7 @@ from core.exporter import (
     export_report,
 )
 from core.file_manager import get_fil_files
-from dialogs.about_dialog import AboutDialog
+from ui.dialogs.about_dialog import AboutDialog
 from ui.tabs.automatic_tab import AutomaticAnalysisTab
 from ui.tabs.export_tab import ExportTab
 from ui.tabs.manual_tab import ManualAnalysisTab
