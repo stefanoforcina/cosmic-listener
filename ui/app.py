@@ -27,6 +27,7 @@ from core.exporter import (
     export_report,
 )
 from core.file_manager import get_fil_files
+from dialogs.about_dialog import AboutDialog
 from ui.tabs.automatic_tab import AutomaticAnalysisTab
 from ui.tabs.export_tab import ExportTab
 from ui.tabs.manual_tab import ManualAnalysisTab
@@ -86,6 +87,7 @@ class App(QMainWindow):
         azione_informazioni = QAction(f"{u.INFO} About", self)
         self.aiuto_menu.addAction(azione_guida)
         self.aiuto_menu.addAction(azione_informazioni)
+        azione_informazioni.triggered.connect(self.show_about)
 
         # Tab widget
         self.tabs = QTabWidget()
@@ -168,3 +170,7 @@ class App(QMainWindow):
         palette = QPalette()
         light_theme(palette)
         app.setPalette(palette)
+
+    def show_about(self):
+        dialog = AboutDialog(self)
+        dialog.exec()
