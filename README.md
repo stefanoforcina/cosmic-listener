@@ -130,3 +130,7 @@ Manual = detailed investigation of selected candidates</p>
 <img src="images/Screenshot_6.png" width="100%">
 <img src="images/Screenshot_7.png" width="100%">
 <img src="images/Screenshot_8.png" width="100%">
+
+## License
+
+MIT License
