@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QCompleter,
     QDoubleSpinBox,
+    QGroupBox,
     QHBoxLayout,
     QLabel,
     QProgressBar,
@@ -25,8 +26,12 @@ class AutomaticAnalysisTab(QWidget):
     def __init__(self, start_callback, log_callback, parent=None):
         super().__init__(parent)
         self.log_global = log_callback
-        layout = QVBoxLayout()
+
+        main_layout = QVBoxLayout()
+        group = QGroupBox("Search .fil file parameters")
+        group_layout = QVBoxLayout()
         row_tel = QHBoxLayout()
+
         self.progress = QProgressBar()
         self.progress.setVisible(False)
         self.progress.setMinimum(0)
@@ -79,8 +84,8 @@ class AutomaticAnalysisTab(QWidget):
         row_tel.addWidget(self.file_type_select)
         self.file_type_select.currentIndexChanged.connect(self.on_file_type_changed)
         row_tel.addStretch()
-        layout.addLayout(row_tel)
-        self.setLayout(layout)
+        group_layout.addLayout(row_tel)
+        self.setLayout(group_layout)
 
         # Row 1 (file - size - target)
         row = QHBoxLayout()
@@ -134,7 +139,7 @@ class AutomaticAnalysisTab(QWidget):
         row.addWidget(QLabel("Quality"))
         row.addWidget(self.quality)
         row.addStretch()
-        layout.addLayout(row)
+        group_layout.addLayout(row)
 
         # Row 2 (RA + DEC + Radius)
         coords_row = QHBoxLayout()
@@ -159,7 +164,7 @@ class AutomaticAnalysisTab(QWidget):
         self.radius_input.setFixedWidth(100)
         coords_row.addWidget(self.radius_input)
         coords_row.addStretch()
-        layout.addLayout(coords_row)
+        group_layout.addLayout(coords_row)
 
         # Row 3 (MJD)
         time_row = QHBoxLayout()
@@ -177,7 +182,7 @@ class AutomaticAnalysisTab(QWidget):
         self.mjd_range.setFixedWidth(150)
         time_row.addWidget(self.mjd_range)
         time_row.addStretch()
-        layout.addLayout(time_row)
+        group_layout.addLayout(time_row)
 
         # Row 4 (Freq)
         freq_row = QHBoxLayout()
@@ -195,7 +200,7 @@ class AutomaticAnalysisTab(QWidget):
         self.freq_range.setFixedWidth(150)
         freq_row.addWidget(self.freq_range)
         freq_row.addStretch()
-        layout.addLayout(freq_row)
+        group_layout.addLayout(freq_row)
 
         # Button
         btn_row = QHBoxLayout()
@@ -205,15 +210,19 @@ class AutomaticAnalysisTab(QWidget):
         self.btn_start.clicked.connect(start_callback)
         self.btn_start.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         btn_row.addWidget(self.btn_start)
-        layout.addLayout(btn_row)
+        group_layout.addLayout(btn_row)
+
+        group.setLayout(group_layout)
+        main_layout.addWidget(group)
+        self.setLayout(main_layout)
 
         # Log
-        layout.addWidget(self.progress)
-        layout.addWidget(QLabel("Activity Log:"))
+        main_layout.addWidget(self.progress)
+        main_layout.addWidget(QLabel("Activity Log:"))
         self.log = QTextEdit()
         self.log.setReadOnly(True)
-        layout.addWidget(self.log)
-        self.setLayout(layout)
+        main_layout.addWidget(self.log)
+        self.setLayout(main_layout)
 
     def on_telescope_changed(self):
         telescope = self.server_select.currentData()
