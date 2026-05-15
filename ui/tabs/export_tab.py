@@ -20,14 +20,23 @@ class ExportTab(QWidget):
         main_layout = QVBoxLayout()
         group = QGroupBox("Data and Image Export")
         group_layout = QVBoxLayout()
+        group_layout.setContentsMargins(8, 8, 8, 8)
+        group_layout.setSpacing(6)
+
         top_row = QHBoxLayout()
+        top_row.setContentsMargins(0, 0, 0, 0)
+        top_row.setSpacing(24)
+        top_row.setAlignment(Qt.AlignmentFlag.AlignTop)
 
         # Left column
         col_data = QVBoxLayout()
+        col_data.setContentsMargins(0, 0, 0, 0)
+        col_data.setSpacing(4)
         col_data.addWidget(QLabel("Export data"))
         self.btn_csv = QPushButton(f"{u.SAVE} Export channel statistics → CSV")
         self.btn_json = QPushButton(f"{u.SAVE} Export channel statistics → JSON")
         self.btn_report = QPushButton(f"{u.SAVE} Export text report → TXT")
+
         for btn in [
             self.btn_csv,
             self.btn_json,
@@ -38,11 +47,14 @@ class ExportTab(QWidget):
 
         # Right column
         col_images = QVBoxLayout()
+        col_images.setContentsMargins(0, 0, 0, 0)
+        col_images.setSpacing(4)
         col_images.addWidget(QLabel("Save images"))
         self.btn_png_wf = QPushButton(f"{u.SAVE} Save waterfall → PNG")
         self.btn_png_sp = QPushButton(f"{u.SAVE} Save spectrum → PNG")
         self.btn_png_lc = QPushButton(f"{u.SAVE} Save light curve → PNG")
         self.btn_png_vd = QPushButton(f"{u.SAVE} Save value distribution → PNG")
+
         for btn in [
             self.btn_png_wf,
             self.btn_png_sp,
@@ -53,21 +65,25 @@ class ExportTab(QWidget):
             col_images.addWidget(btn, alignment=Qt.AlignmentFlag.AlignLeft)
 
         # Wrappers
-        wrapper_left = QWidget()
-        wrapper_left.setLayout(col_data)
-        wrapper_right = QWidget()
-        wrapper_right.setLayout(col_images)
-        top_row.addWidget(wrapper_left, alignment=Qt.AlignmentFlag.AlignTop)
-        top_row.addSpacing(24)
-        top_row.addWidget(wrapper_right, alignment=Qt.AlignmentFlag.AlignTop)
+        left_widget = QWidget()
+        left_widget.setContentsMargins(0, 0, 0, 0)
+        left_widget.setLayout(col_data)
+        right_widget = QWidget()
+        right_widget.setContentsMargins(0, 0, 0, 0)
+        right_widget.setLayout(col_images)
+
+        # Top row
+        top_row.addWidget(left_widget, alignment=Qt.AlignmentFlag.AlignTop)
+        top_row.addWidget(right_widget, alignment=Qt.AlignmentFlag.AlignTop)
         top_row.addStretch()
 
-        # Main layout
+        # Group
         group_layout.addLayout(top_row)
         group.setLayout(group_layout)
-        main_layout.addWidget(group)
 
-        main_layout.addSpacing(8)
+        # Main layout
+        main_layout.addWidget(group)
+        main_layout.addSpacing(6)
         main_layout.addWidget(QLabel("Export Log"))
         self.log = QTextEdit()
         self.log.setReadOnly(True)
