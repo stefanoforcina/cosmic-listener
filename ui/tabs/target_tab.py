@@ -1,4 +1,5 @@
 from PySide6.QtWidgets import (
+    QGroupBox,
     QLabel,
     QVBoxLayout,
     QWidget,
@@ -11,19 +12,27 @@ from ui.widgets.sky_viewer import SkyViewer
 class TargetTab(QWidget):
     def __init__(self):
         super().__init__()
-        self.label_title = QLabel("Target Coordinates")
+
         self.label_ra = QLabel("RA: -")
         self.label_dec = QLabel("Dec: -")
         self.label_status = QLabel(f"Status: {u.WARN} No target loaded")
-        layout = QVBoxLayout()
-        layout.addWidget(self.label_title)
-        layout.addWidget(self.label_ra)
-        layout.addWidget(self.label_dec)
-        layout.addWidget(self.label_status)
+
+        main_layout = QVBoxLayout()
+
+        group = QGroupBox("Target Coordinates")
+        group_layout = QVBoxLayout()
+
+        group_layout.addWidget(self.label_ra)
+        group_layout.addWidget(self.label_dec)
+        group_layout.addWidget(self.label_status)
+
+        group.setLayout(group_layout)
+        main_layout.addWidget(group)
+
         self.sky = SkyViewer()
-        layout.addWidget(self.sky)
-        layout.setStretch(4, 1)
-        self.setLayout(layout)
+        main_layout.addWidget(self.sky)
+        main_layout.setStretch(4, 1)
+        self.setLayout(main_layout)
 
     def update_target(self, ra, dec):
         ra_str = ra.to_string()
