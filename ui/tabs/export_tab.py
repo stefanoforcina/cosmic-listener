@@ -18,7 +18,7 @@ class ExportTab(QWidget):
         super().__init__()
 
         main_layout = QVBoxLayout()
-        group = QGroupBox("Data and Image Export")
+        group = QGroupBox("Data and image export")
         group_layout = QVBoxLayout()
         group_layout.setContentsMargins(8, 8, 8, 8)
         group_layout.setSpacing(6)
