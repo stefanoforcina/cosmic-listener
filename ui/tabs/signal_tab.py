@@ -50,6 +50,7 @@ class SignalDetectionTab(QWidget):
 
         # Button
         btn_row = QHBoxLayout()
+        btn_row.setContentsMargins(0, 8, 0, 0)
         self.btn_rileva = QPushButton(f"{u.SEARCH} Detect signals")
         self.btn_rileva.setSizePolicy(
             QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed
