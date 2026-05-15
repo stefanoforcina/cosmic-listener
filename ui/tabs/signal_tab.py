@@ -3,6 +3,7 @@ from matplotlib.lines import Line2D
 from PySide6.QtWidgets import (
     QDoubleSpinBox,
     QFormLayout,
+    QGroupBox,
     QHBoxLayout,
     QLabel,
     QPushButton,
@@ -21,10 +22,12 @@ from ui.widgets.plot_canvas import PlotCanvas
 class SignalDetectionTab(QWidget):
     def __init__(self):
         super().__init__()
-        layout = QVBoxLayout()
+
+        main_layout = QVBoxLayout()
+        group = QGroupBox("Detection parameters")
+        group_layout = QVBoxLayout()
 
         # Parameters
-        title = QLabel("Detection parameters")
         grp_params = QWidget()
         form = QFormLayout()
         self.spin_soglia = QDoubleSpinBox()
@@ -65,12 +68,15 @@ class SignalDetectionTab(QWidget):
         # Canvas for displaying peaks
         self.canvas_picchi = PlotCanvas(figsize=(8, 3))
 
-        layout.addWidget(title)
-        layout.addWidget(grp_params)
-        layout.addWidget(QLabel("Detected signals:"))
-        layout.addWidget(self.result_text)
-        layout.addWidget(self.canvas_picchi)
-        self.setLayout(layout)
+        # layout.addWidget(title)
+        group_layout.addWidget(grp_params)
+        group.setLayout(group_layout)
+
+        main_layout.addWidget(group)
+        main_layout.addWidget(QLabel("Detected signals:"))
+        main_layout.addWidget(self.result_text)
+        main_layout.addWidget(self.canvas_picchi)
+        self.setLayout(main_layout)
 
         self._data = None
         self._freqs = None
