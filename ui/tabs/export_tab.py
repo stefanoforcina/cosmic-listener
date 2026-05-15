@@ -1,5 +1,6 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
+    QGroupBox,
     QHBoxLayout,
     QLabel,
     QPushButton,
@@ -15,7 +16,10 @@ import core.utils as u
 class ExportTab(QWidget):
     def __init__(self):
         super().__init__()
-        layout = QVBoxLayout()
+
+        main_layout = QVBoxLayout()
+        group = QGroupBox("Data and Image Export")
+        group_layout = QVBoxLayout()
         top_row = QHBoxLayout()
 
         # Left column
@@ -59,13 +63,16 @@ class ExportTab(QWidget):
         top_row.addStretch()
 
         # Main layout
-        layout.addLayout(top_row)
-        layout.addSpacing(8)
-        layout.addWidget(QLabel("Export Log"))
+        group_layout.addLayout(top_row)
+        group.setLayout(group_layout)
+        main_layout.addWidget(group)
+
+        main_layout.addSpacing(8)
+        main_layout.addWidget(QLabel("Export Log"))
         self.log = QTextEdit()
         self.log.setReadOnly(True)
-        layout.addWidget(self.log)
-        self.setLayout(layout)
+        main_layout.addWidget(self.log)
+        self.setLayout(main_layout)
 
     def log_msg(self, msg):
         self.log.append(msg)
