@@ -1,5 +1,6 @@
 from PySide6.QtWidgets import (
     QComboBox,
+    QGroupBox,
     QHBoxLayout,
     QLabel,
     QPushButton,
@@ -17,8 +18,13 @@ class ManualAnalysisTab(QWidget):
     def __init__(self, app, parent=None):
         super().__init__(parent)
         self.app = app
-        layout = QVBoxLayout()
+
+        main_layout = QVBoxLayout()
+        group = QGroupBox("Select .fil file to analyze")
+        group_layout = QVBoxLayout()
+
         top_bar = QHBoxLayout()
+
         # Widget
         self.btn_select = QPushButton(f"{u.FILE} Select folder")
         self.combo_files = QComboBox()
@@ -30,24 +36,29 @@ class ManualAnalysisTab(QWidget):
         top_bar.addWidget(self.btn_select)
         top_bar.addWidget(self.combo_files, stretch=1)
         top_bar.addWidget(self.btn_analyze)
-        layout.addLayout(top_bar)
+        group_layout.addLayout(top_bar)
         # Info
         self.label_file = QLabel("File: -")
         self.label_size = QLabel("Dimension: -")
         self.label_duration = QLabel("Duration: -")
         self.label_freq = QLabel("Frequency: -")
-        layout.addWidget(self.label_file)
-        layout.addWidget(self.label_size)
-        layout.addWidget(self.label_duration)
-        layout.addWidget(self.label_freq)
+        group_layout.addWidget(self.label_file)
+        group_layout.addWidget(self.label_size)
+        group_layout.addWidget(self.label_duration)
+        group_layout.addWidget(self.label_freq)
         # Table
+
+        group_layout.addWidget(QLabel(".fil file header Metadata:"))
+        group.setLayout(group_layout)
+        main_layout.addWidget(group)
+
         self.table = QTableWidget(0, 2)
         self.table.setHorizontalHeaderLabels(["Field", "Value"])
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        layout.addWidget(QLabel(".fil file header Metadata:"))
-        layout.addWidget(self.table)
-        self.setLayout(layout)
+        main_layout.addWidget(self.table)
+
+        self.setLayout(main_layout)
 
     def populate(
         self, header: dict, file_path="", size_str="", durata_str="", freqs=None
