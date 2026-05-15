@@ -27,57 +27,52 @@ class SignalDetectionTab(QWidget):
         group = QGroupBox("Detection parameters")
         group_layout = QVBoxLayout()
 
-        # Parameters
-        grp_params = QWidget()
-        form = QFormLayout()
+        # SNR
+        row_snr = QHBoxLayout()
         self.spin_soglia = QDoubleSpinBox()
         self.spin_soglia.setRange(1.0, 20.0)
         self.spin_soglia.setValue(3.0)
         self.spin_soglia.setSuffix("  σ (sigma)")
         self.spin_soglia.setFixedWidth(200)
-        row_snr = QHBoxLayout()
         row_snr.addWidget(QLabel("SNR threshold"))
         row_snr.addWidget(self.spin_soglia)
         row_snr.addStretch()
-        form.addRow(row_snr)
+
+        # Channels
+        row_canali = QHBoxLayout()
         self.spin_min_canali = QSpinBox()
         self.spin_min_canali.setRange(1, 100)
         self.spin_min_canali.setValue(1)
         self.spin_min_canali.setFixedWidth(200)
-        row_canali = QHBoxLayout()
         row_canali.addWidget(QLabel("Min consecutive channels"))
         row_canali.addWidget(self.spin_min_canali)
         row_canali.addStretch()
-        form.addRow(row_canali)
+
+        # Button
         btn_row = QHBoxLayout()
-        btn_row.setContentsMargins(0, 8, 0, 8)
         self.btn_rileva = QPushButton(f"{u.SEARCH} Detect signals")
         self.btn_rileva.setSizePolicy(
             QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed
         )
         btn_row.addWidget(self.btn_rileva)
         btn_row.addStretch()
-        form.addRow(btn_row)
-        grp_params.setLayout(form)
+
+        # Add rows
+        group_layout.addLayout(row_snr)
+        group_layout.addLayout(row_canali)
+        group_layout.addLayout(btn_row)
+        group.setLayout(group_layout)
 
         # Results
         self.result_text = QTextEdit()
         self.result_text.setReadOnly(True)
         self.result_text.setFontFamily("Courier New")
-
-        # Canvas for displaying peaks
         self.canvas_picchi = PlotCanvas(figsize=(8, 3))
-
-        # layout.addWidget(title)
-        group_layout.addWidget(grp_params)
-        group.setLayout(group_layout)
-
         main_layout.addWidget(group)
         main_layout.addWidget(QLabel("Detected signals:"))
         main_layout.addWidget(self.result_text)
         main_layout.addWidget(self.canvas_picchi)
         self.setLayout(main_layout)
-
         self._data = None
         self._freqs = None
         self.btn_rileva.clicked.connect(self.on_rileva)
