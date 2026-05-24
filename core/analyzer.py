@@ -52,6 +52,7 @@ def analyze(self):
         foff = self._wf.header["foff"]
         nchans = self._wf.header["nchans"]
         freqs = np.arange(nchans) * foff + fch1
+        self._freqs = freqs
         self.log(
             f"{u.OK} Frequencies computed: {freqs.shape} — from {freqs[0]:.4f} to {freqs[-1]:.4f} MHz"
         )
@@ -59,6 +60,7 @@ def analyze(self):
     except Exception as e:
         self.log(f"{u.WARN} Frequencies not available: {e}")
         freqs = None
+        self._freqs = None
 
     # Normalize data
     if self._data.ndim == 1:
