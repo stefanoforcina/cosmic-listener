@@ -131,20 +131,66 @@ def export_json(self):
     spectrum = np.mean(self._data, axis=0)
     std_per_channel = np.std(self._data, axis=0)
     max_per_channel = np.max(self._data, axis=0)
-    data = []
+    snr_scores = (max_per_channel - spectrum) / std_per_channel
+    channels = []
     for i in range(len(spectrum)):
         freq = (
-            self._freqs[i] if self._freqs is not None and i < len(self._freqs) else None
+            float(self._freqs[i])
+            if self._freqs is not None and i < len(self._freqs)
+            else None
         )
-        data.append(
+        score = float(snr_scores[i])
+        channels.append(
             {
                 "channel": i,
                 "frequency_mhz": freq,
                 "mean": float(spectrum[i]),
                 "std": float(std_per_channel[i]),
                 "max": float(max_per_channel[i]),
+                "snr_score": score,
+                "candidate": score > 5,
             }
         )
+    header = self._wf.header if self._wf else {}
+    foff = header.get("foff")
+    tsamp = header.get("tsamp")
+    export_data = {
+        "format_version": "1.0",
+        "metadata": {
+            "source_file": str(getattr(self._wf, "filename", "unknown")),
+            "n_channels": int(self._data.shape[1]),
+            "n_integrations": int(self._data.shape[0]),
+            "dtype": str(self._data.dtype),
+            "shape": list(self._data.shape),
+            "frequency": {
+                "start_mhz": (
+                    float(self._freqs[0]) if self._freqs is not None else None
+                ),
+                "end_mhz": (
+                    float(self._freqs[-1]) if self._freqs is not None else None
+                ),
+                "channel_offset_mhz": (float(foff) if foff is not None else None),
+            },
+            "observation": {
+                "sampling_time_sec": (float(tsamp) if tsamp is not None else None),
+                "source_name": str(header.get("source_name", "unknown")),
+            },
+        },
+        "statistics": {
+            "global": {
+                "min": float(np.min(self._data)),
+                "max": float(np.max(self._data)),
+                "mean": float(np.mean(self._data)),
+                "std": float(np.std(self._data)),
+                "median": float(np.median(self._data)),
+            }
+        },
+        "signals": {
+            "best_snr": float(np.max(snr_scores)),
+            "candidate_count": int(np.sum(snr_scores > 5)),
+        },
+        "channels": channels,
+    }
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=4)
+        json.dump(export_data, f, indent=4)
     self.tab_export.log_msg(f"{u.OK} JSON saved: {path}")
