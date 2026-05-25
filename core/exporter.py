@@ -133,6 +133,13 @@ def export_json(self):
     max_per_channel = np.max(self._data, axis=0)
     snr_scores = (max_per_channel - spectrum) / std_per_channel
     channels = []
+    header = self._wf.header if self._wf else {}
+    header_clean = {}
+    for k, v in header.items():
+        try:
+            header_clean[k] = str(v)
+        except Exception:
+            header_clean[k] = "unserializable"
     for i in range(len(spectrum)):
         freq = (
             float(self._freqs[i])
@@ -151,13 +158,13 @@ def export_json(self):
                 "candidate": score > 5,
             }
         )
-    header = self._wf.header if self._wf else {}
     foff = header.get("foff")
     tsamp = header.get("tsamp")
     export_data = {
         "format_version": "1.0",
         "metadata": {
             "source_file": str(getattr(self._wf, "filename", "unknown")),
+            "header": header_clean,
             "n_channels": int(self._data.shape[1]),
             "n_integrations": int(self._data.shape[0]),
             "dtype": str(self._data.dtype),
