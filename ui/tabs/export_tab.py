@@ -35,11 +35,13 @@ class ExportTab(QWidget):
         col_data.addWidget(QLabel("Export data"))
         self.btn_csv = QPushButton(f"{u.SAVE} Export channel statistics → CSV")
         self.btn_json = QPushButton(f"{u.SAVE} Export channel statistics → JSON")
+        self.btn_sqlite = QPushButton(f"{u.SAVE} Export channel statistics → SQLite")
         self.btn_report = QPushButton(f"{u.SAVE} Export text report → TXT")
 
         for btn in [
             self.btn_csv,
             self.btn_json,
+            self.btn_sqlite,
             self.btn_report,
         ]:
             btn.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)

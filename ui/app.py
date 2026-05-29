@@ -25,6 +25,7 @@ from core.exporter import (
     export_png_value_dis,
     export_png_waterfall,
     export_report,
+    export_sqlite,
 )
 from core.file_manager import get_fil_files
 from ui.dialogs.about_dialog import AboutDialog
@@ -131,6 +132,7 @@ class App(QMainWindow):
         self.tab_export.btn_png_vd.clicked.connect(lambda: export_png_value_dis(self))
         self.tab_export.btn_report.clicked.connect(lambda: export_report(self))
         self.tab_export.btn_json.clicked.connect(lambda: export_json(self))
+        self.tab_export.btn_sqlite.clicked.connect(lambda: export_sqlite(self))
 
     def select_folder(self):
         folder = QFileDialog.getExistingDirectory(self, "Select folder")

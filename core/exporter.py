@@ -1,4 +1,5 @@
 import json
+import sqlite3
 
 import numpy as np
 from PySide6.QtWidgets import QFileDialog
@@ -201,3 +202,103 @@ def export_json(self):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(export_data, f, indent=4)
     self.tab_export.log_msg(f"{u.OK} JSON saved: {path}")
+
+
+def create_sqlite_tables(cur):
+    cur.execute("""
+    CREATE TABLE IF NOT EXISTS observations (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        format_version TEXT,
+        source_file TEXT NOT NULL,
+        source_name TEXT,
+        machine_id INTEGER,
+        telescope_id INTEGER,
+        src_raj TEXT,
+        src_dej TEXT,
+        az_start REAL,
+        za_start REAL,
+        data_type INTEGER,
+        fch1 REAL,
+        foff REAL,
+        nchans INTEGER,
+        nbeams INTEGER,
+        ibeam INTEGER,
+        nbits INTEGER,
+        tstart REAL,
+        tsamp REAL,
+        nifs INTEGER,
+        n_integrations INTEGER,
+        dtype TEXT,
+        shape_rows INTEGER,
+        shape_cols INTEGER,
+        freq_start_mhz REAL,
+        freq_end_mhz REAL,
+        stat_min REAL,
+        stat_max REAL,
+        stat_mean REAL,
+        stat_std REAL,
+        stat_median REAL,
+        best_snr REAL,
+        candidate_count INTEGER
+    )
+    """)
+
+    cur.execute("""
+    CREATE TABLE IF NOT EXISTS channels (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        observation_id INTEGER NOT NULL,
+        channel INTEGER NOT NULL,
+        frequency_mhz REAL,
+        mean REAL,
+        std REAL,
+        max REAL,
+        snr_score REAL,
+        candidate INTEGER NOT NULL DEFAULT 0,
+        FOREIGN KEY (observation_id)
+            REFERENCES observations(id)
+            ON DELETE CASCADE
+    )
+    """)
+
+    cur.execute("""
+    CREATE INDEX IF NOT EXISTS idx_channels_obs
+    ON channels(observation_id)
+    """)
+
+    cur.execute("""
+    CREATE INDEX IF NOT EXISTS idx_channels_candidate
+    ON channels(observation_id, candidate)
+    """)
+
+    cur.execute("""
+    CREATE INDEX IF NOT EXISTS idx_channels_frequency
+    ON channels(observation_id, frequency_mhz)
+    """)
+
+    cur.execute("""
+    CREATE INDEX IF NOT EXISTS idx_channels_snr
+    ON channels(observation_id, snr_score DESC)
+    """)
+
+    cur.execute("""
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_channels_unique
+    ON channels(observation_id, channel)
+    """)
+
+
+def export_sqlite(self):
+    if self._data is None:
+        self.tab_export.log_msg(f"{u.WARN} No data loaded")
+        return
+    path, _ = QFileDialog.getSaveFileName(
+        self, "Save SQLite Database", "observation.db", "SQLite Database (*.db)"
+    )
+    if not path:
+        return
+    conn = sqlite3.connect(path)
+    cur = conn.cursor()
+    create_sqlite_tables(cur)
+    conn.commit()
+    conn.close()
+    self.tab_export.log_msg(f"{u.OK} SQLite database ready: {path}")

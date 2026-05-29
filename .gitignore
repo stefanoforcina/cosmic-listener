@@ -11,6 +11,8 @@ __pycache__/
 build/
 develop-eggs/
 downloads/
+export/
+export/observation.db
 data/downloaded.txt
 dist/
 eggs/
