@@ -1,4 +1,5 @@
 import json
+import os
 import sqlite3
 
 import numpy as np
@@ -210,7 +211,7 @@ def create_sqlite_tables(cur):
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         format_version TEXT,
-        source_file TEXT NOT NULL,
+        source_file TEXT NOT NULL UNIQUE,
         source_name TEXT,
         machine_id INTEGER,
         telescope_id INTEGER,
@@ -291,14 +292,137 @@ def export_sqlite(self):
     if self._data is None:
         self.tab_export.log_msg(f"{u.WARN} No data loaded")
         return
-    path, _ = QFileDialog.getSaveFileName(
-        self, "Save SQLite Database", "observation.db", "SQLite Database (*.db)"
-    )
-    if not path:
-        return
+    path = "export/observation.db"
     conn = sqlite3.connect(path)
     cur = conn.cursor()
     create_sqlite_tables(cur)
+    filename = os.path.basename(self._wf.filename)
+    cur.execute("SELECT id FROM observations WHERE source_file = ?", (filename,))
+    if cur.fetchone():
+        self.tab_export.log_msg(f"{u.WARN} Observation already present: {filename}")
+        conn.close()
+        return
+
+    spectrum = np.mean(self._data, axis=0)
+    std_per_channel = np.std(self._data, axis=0)
+    max_per_channel = np.max(self._data, axis=0)
+    snr_scores = (max_per_channel - spectrum) / std_per_channel
+
+    header = self._wf.header if self._wf else {}
+
+    cur.execute(
+        """
+    INSERT INTO observations (
+        format_version,
+        source_file,
+        source_name,
+        machine_id,
+        telescope_id,
+        src_raj,
+        src_dej,
+        az_start,
+        za_start,
+        data_type,
+        fch1,
+        foff,
+        nchans,
+        nbeams,
+        ibeam,
+        nbits,
+        tstart,
+        tsamp,
+        nifs,
+        n_integrations,
+        dtype,
+        shape_rows,
+        shape_cols,
+        freq_start_mhz,
+        freq_end_mhz,
+        stat_min,
+        stat_max,
+        stat_mean,
+        stat_std,
+        stat_median,
+        best_snr,
+        candidate_count
+    )
+    VALUES (
+        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+    )
+    """,
+        (
+            "1.0",
+            filename,
+            str(header.get("source_name", "")),
+            int(header.get("machine_id", 0)),
+            int(header.get("telescope_id", 0)),
+            str(header.get("src_raj", "")),
+            str(header.get("src_dej", "")),
+            float(header.get("az_start", 0)),
+            float(header.get("za_start", 0)),
+            int(header.get("data_type", 0)),
+            float(header.get("fch1", 0)),
+            float(header.get("foff", 0)),
+            int(header.get("nchans", 0)),
+            int(header.get("nbeams", 0)),
+            int(header.get("ibeam", 0)),
+            int(header.get("nbits", 0)),
+            float(header.get("tstart", 0)),
+            float(header.get("tsamp", 0)),
+            int(header.get("nifs", 0)),
+            int(self._data.shape[0]),
+            str(self._data.dtype),
+            int(self._data.shape[0]),
+            int(self._data.shape[1]),
+            float(self._freqs[0]),
+            float(self._freqs[-1]),
+            float(np.min(self._data)),
+            float(np.max(self._data)),
+            float(np.mean(self._data)),
+            float(np.std(self._data)),
+            float(np.median(self._data)),
+            float(np.max(snr_scores)),
+            int(np.sum(snr_scores > 5)),
+        ),
+    )
+
+    observation_id = cur.lastrowid
+
+    rows = []
+    for i in range(len(spectrum)):
+        freq = float(self._freqs[i]) if self._freqs is not None else None
+        score = float(snr_scores[i])
+        rows.append(
+            (
+                observation_id,
+                i,
+                freq,
+                float(spectrum[i]),
+                float(std_per_channel[i]),
+                float(max_per_channel[i]),
+                score,
+                1 if score > 5 else 0,
+            )
+        )
+
+    cur.executemany(
+        """
+    INSERT INTO channels (
+        observation_id,
+        channel,
+        frequency_mhz,
+        mean,
+        std,
+        max,
+        snr_score,
+        candidate
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    """,
+        rows,
+    )
+    self.tab_export.log_msg(f"{u.OK} Observation inserted (ID {observation_id})")
     conn.commit()
     conn.close()
     self.tab_export.log_msg(f"{u.OK} SQLite database ready: {path}")
