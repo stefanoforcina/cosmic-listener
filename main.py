@@ -6,7 +6,6 @@ os.environ["QT_API"] = "pyside6"
 from PySide6.QtWidgets import (
     QApplication,
 )
-
 from ui.app import App
 
 if __name__ == "__main__":
