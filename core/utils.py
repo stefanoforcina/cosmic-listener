@@ -1,5 +1,7 @@
 import os
 
+import numpy as np
+
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 TRACK_FILE = os.path.join(DATA_DIR, "downloaded.txt")
@@ -62,3 +64,19 @@ def format_size(size):
             return f"{size:.1f} {unit}"
         size /= 1024
     return f"{size:.1f} TB"
+
+
+def compute_snr_scores(data):
+    spectrum = np.mean(data, axis=0)
+    std_per_channel = np.std(data, axis=0)
+    max_per_channel = np.max(data, axis=0)
+    return np.divide(
+        max_per_channel - spectrum,
+        std_per_channel,
+        out=np.zeros_like(spectrum),
+        where=std_per_channel > 0,
+    )
+
+
+def compute_best_snr(data):
+    return float(np.max(compute_snr_scores(data)))

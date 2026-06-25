@@ -1,9 +1,9 @@
 import os
 
+import core.utils as u
 import numpy as np
 from blimpy import Waterfall
-
-import core.utils as u
+from core.utils import compute_best_snr
 
 # ----------------------------------------------------------
 #  Manual analysis
@@ -68,6 +68,8 @@ def analyze(self):
     elif self._data.ndim == 3:
         self._data = self._data[:, 0, :]
 
+    best_snr = compute_best_snr(self._data)
+
     self.log(f"{u.OK} Final dataset: {self._data.shape}")
     tsamp = self._wf.header.get("tsamp", 1.0)
 
@@ -85,7 +87,7 @@ def analyze(self):
     if ra is not None and dec is not None:
         self.tab_target.update_target(ra, dec)
     self.log(f"{u.STATS} Computing statistics")
-    self.tab_stats.populate(self._data, freqs)
+    self.tab_stats.populate(self._data, freqs, best_snr)
     self.log(f"{u.PLOT} Generating plots")
     self.tab_plots.populate(self._data, freqs, tsamp)
     self.log(f"{u.SEARCH} Ready for signal detection (go to the Signals tab)")
@@ -108,10 +110,10 @@ def analyze_file(self, file_path):
         elif data.ndim == 3:
             data = data[:, 0, :]
         data = data.astype(float)
-        mean = np.mean(data)
-        std = np.std(data)
-        max_val = np.max(data)
-        best_signal = (max_val - mean) / std
+
+        best_signal = u.compute_best_snr(data)
+        max_val = float(np.max(data))
+
         if best_signal > 10:
             star = u.STAR
             status = "strong"
@@ -144,7 +146,7 @@ def analyze_file(self, file_path):
             "file": os.path.basename(file_path),
             "size": round(size, 1),
             "signal": float(max_val),
-            "snr": float(best_signal),
+            "snr": best_signal,
             "frequency": float(freq) if freq else None,
             "timestamp": str(time) if time else None,
             "star": star,

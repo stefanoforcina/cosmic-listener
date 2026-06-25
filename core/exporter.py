@@ -2,10 +2,10 @@ import json
 import os
 import sqlite3
 
-import numpy as np
-from PySide6.QtWidgets import QFileDialog
-
 import core.utils as u
+import numpy as np
+from core.utils import compute_best_snr, compute_snr_scores
+from PySide6.QtWidgets import QFileDialog
 
 
 def export_csv(self):
@@ -130,10 +130,13 @@ def export_json(self):
     )
     if not path:
         return
+
     spectrum = np.mean(self._data, axis=0)
     std_per_channel = np.std(self._data, axis=0)
     max_per_channel = np.max(self._data, axis=0)
-    snr_scores = (max_per_channel - spectrum) / std_per_channel
+    snr_scores = u.compute_snr_scores(self._data)
+    best_snr = u.compute_best_snr(self._data)
+
     channels = []
     header = self._wf.header if self._wf else {}
     header_clean = {}
@@ -195,7 +198,7 @@ def export_json(self):
             }
         },
         "signals": {
-            "best_snr": float(np.max(snr_scores)),
+            "best_snr": best_snr,
             "candidate_count": int(np.sum(snr_scores > 5)),
         },
         "channels": channels,
@@ -306,7 +309,9 @@ def export_sqlite(self):
     spectrum = np.mean(self._data, axis=0)
     std_per_channel = np.std(self._data, axis=0)
     max_per_channel = np.max(self._data, axis=0)
-    snr_scores = (max_per_channel - spectrum) / std_per_channel
+
+    snr_scores = u.compute_snr_scores(self._data)
+    best_snr = u.compute_best_snr(self._data)
 
     header = self._wf.header if self._wf else {}
 
@@ -382,7 +387,7 @@ def export_sqlite(self):
             float(np.mean(self._data)),
             float(np.std(self._data)),
             float(np.median(self._data)),
-            float(np.max(snr_scores)),
+            best_snr,
             int(np.sum(snr_scores > 5)),
         ),
     )

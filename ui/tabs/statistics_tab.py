@@ -1,4 +1,6 @@
+import core.utils as u
 import numpy as np
+from core.utils import compute_snr_scores
 from PySide6.QtWidgets import (
     QLabel,
     QTextEdit,
@@ -21,7 +23,9 @@ class StatisticsTab(QWidget):
         layout.addWidget(self.text)
         self.setLayout(layout)
 
-    def populate(self, data: np.ndarray, freqs: np.ndarray = None):
+    def populate(
+        self, data: np.ndarray, freqs: np.ndarray = None, best_snr: float = None
+    ):
         lines = []
 
         lines.append("=== GLOBAL STATISTICS ===")
@@ -33,23 +37,33 @@ class StatisticsTab(QWidget):
         lines.append(f"  Median:              {np.median(data):.4f}")
         lines.append(f"  Kurtosis:            {kurtosis(data.flatten()):.4f}")
         lines.append(f"  Skewness:            {skew(data.flatten()):.4f}")
+        if best_snr is not None:
+            lines.append(f"  Best SNR:            {best_snr:.4f}")
 
         lines.append("")
         lines.append("=== STATISTICS BY CHANNEL (first 100) ===")
         lines.append(
-            f"  {'Channel':>8}  {'Freq (MHz)':>12}  {'Mean':>10}  {'Std':>10}  {'Max':>10}"
+            f"  {'Channel':>8}  {'Freq (MHz)':>12}  {'Mean':>14}  "
+            f"{'Std':>14}  {'Max':>14}  {'SNR':>10}"
         )
-        lines.append("  " + "-" * 60)
+        lines.append("  " + "-" * 82)
 
-        n_channels = min(100, data.shape[-1])
-        for i in range(n_channels):
-            col = data[:, i] if data.ndim > 1 else data[i : i + 1]
+        snr_scores = u.compute_snr_scores(data)
+        sorted_idx = np.argsort(snr_scores)[::-1]
+        n_channels = min(100, len(sorted_idx))
+
+        for idx in sorted_idx[:n_channels]:
+            col = data[:, idx] if data.ndim > 1 else data[idx : idx + 1]
             freq_str = (
-                f"{freqs[i]:.4f}" if freqs is not None and i < len(freqs) else "N/A"
+                f"{freqs[idx]:.4f}" if freqs is not None and idx < len(freqs) else "N/A"
             )
+
             lines.append(
-                f"  {i:>8}  {freq_str:>12}  {np.mean(col):>10.4f}  "
-                f"{np.std(col):>10.4f}  {np.max(col):>10.4f}"
+                f"  {idx:>8}  {freq_str:>12}  "
+                f"{np.mean(col):>14.4f}  "
+                f"{np.std(col):>14.4f}  "
+                f"{np.max(col):>14.4f}  "
+                f"{snr_scores[idx]:>10.4f}"
             )
 
         self.text.setPlainText("\n".join(lines))
