@@ -7,6 +7,8 @@ DATA_DIR = os.path.join(BASE_DIR, "data")
 TRACK_FILE = os.path.join(DATA_DIR, "downloaded.txt")
 TARGET_FILE = os.path.join(DATA_DIR, "targets.json")
 
+ULTRA_HIGH_RES_THRESHOLD = 100_000
+
 # Icons
 INFO = "ℹ️"
 OK = "✅"
@@ -80,3 +82,10 @@ def compute_snr_scores(data):
 
 def compute_best_snr(data):
     return float(np.max(compute_snr_scores(data)))
+
+
+def is_ultra_high_resolution(nchans: int) -> bool:
+    """
+    Returns True if the dataset has an extremely high number of channels.
+    """
+    return nchans >= ULTRA_HIGH_RES_THRESHOLD

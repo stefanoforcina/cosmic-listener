@@ -3,7 +3,7 @@ import os
 import core.utils as u
 import numpy as np
 from blimpy import Waterfall
-from core.utils import compute_best_snr
+from core.utils import compute_best_snr, is_ultra_high_resolution
 
 # ----------------------------------------------------------
 #  Manual analysis
@@ -34,6 +34,12 @@ def analyze(self):
         durata = tsamp * n_ints
         durata_str = u.format_time(durata)
         nchans = header.get("nchans")
+
+        if is_ultra_high_resolution(nchans):
+            print("Ultra-high-resolution dataset detected")
+            print(f"Channels: {nchans:,}")
+            print("Mode: Progressive analysis enabled")
+
         rows = self._data.shape[0]
         t, sb, ch = self._data.shape
         self.log(f"{u.TIME} Observation duration: {durata_str}")
