@@ -4,6 +4,7 @@ import core.utils as u
 import numpy as np
 from blimpy import Waterfall
 from core.utils import compute_best_snr, is_ultra_high_resolution
+from PySide6.QtWidgets import QMessageBox
 
 # ----------------------------------------------------------
 #  Manual analysis
@@ -36,9 +37,15 @@ def analyze(self):
         nchans = header.get("nchans")
 
         if is_ultra_high_resolution(nchans):
-            print("Ultra-high-resolution dataset detected")
-            print(f"Channels: {nchans:,}")
-            print("Mode: Progressive analysis enabled")
+            msg = QMessageBox()
+            msg.setWindowTitle("Ultra-high-resolution dataset")
+            msg.setIcon(QMessageBox.Icon.Warning)
+            msg.setText("Ultra-high-resolution dataset detected")
+            msg.setInformativeText(
+                f"Channels: {nchans:,}\n\nProgressive analysis mode will be enabled."
+            )
+            msg.setStandardButtons(QMessageBox.StandardButton.Close)
+            msg.exec()
 
         rows = self._data.shape[0]
         t, sb, ch = self._data.shape
