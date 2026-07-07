@@ -3,7 +3,6 @@ import os
 import core.utils as u
 import numpy as np
 from blimpy import Waterfall
-from core.utils import compute_best_snr, is_ultra_high_resolution
 from PySide6.QtWidgets import QMessageBox
 
 # ----------------------------------------------------------
@@ -36,13 +35,22 @@ def analyze(self):
         durata_str = u.format_time(durata)
         nchans = header.get("nchans")
 
-        if is_ultra_high_resolution(nchans):
+        rows = self._data.shape[0]
+        channels = header.get("nchans")
+
+        if u.requires_downsampling(rows, channels):
             msg = QMessageBox()
-            msg.setWindowTitle("Ultra-high-resolution dataset")
-            msg.setIcon(QMessageBox.Icon.Warning)
-            msg.setText("Ultra-high-resolution dataset detected")
+            msg.setWindowTitle("Large Dataset Detected")
+            msg.setIcon(QMessageBox.Icon.Information)
+            msg.setText(
+                "This dataset is larger than the recommended processing limits."
+            )
             msg.setInformativeText(
-                f"Channels: {nchans:,}\n\nProgressive analysis mode will be enabled."
+                f"Channels: {channels:,}\n"
+                f"Integrations: {rows:,}\n\n"
+                "To keep Cosmic Listener responsive, some plots and analyses "
+                "will automatically use a reduced version of the dataset.\n\n"
+                "The original data remains unchanged."
             )
             msg.setStandardButtons(QMessageBox.StandardButton.Close)
             msg.exec()
@@ -81,7 +89,7 @@ def analyze(self):
     elif self._data.ndim == 3:
         self._data = self._data[:, 0, :]
 
-    best_snr = compute_best_snr(self._data)
+    best_snr = u.compute_best_snr(self._data)
 
     self.log(f"{u.OK} Final dataset: {self._data.shape}")
     tsamp = self._wf.header.get("tsamp", 1.0)
