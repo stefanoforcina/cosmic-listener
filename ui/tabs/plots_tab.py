@@ -1,3 +1,4 @@
+import core.utils as u
 import numpy as np
 from PySide6.QtWidgets import (
     QGroupBox,
@@ -6,7 +7,6 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-
 from ui.widgets.plot_canvas import PlotCanvas
 
 
@@ -202,7 +202,12 @@ class PlotsTab(QWidget):
 
         # Waterfall
         ax = self.canvas_waterfall.get_ax()
-        data_small = data[:, :2048] if data.shape[-1] > 2048 else data
+        # Downsample time axis
+        step_time = max(1, data.shape[0] // u.MAX_TIME_POINTS)
+        data_small = data[::step_time, :]
+        # Downsample frequency axis
+        step_freq = max(1, data_small.shape[1] // u.MAX_WATERFALL_POINTS)
+        data_small = data_small[:, ::step_freq]
         data_log = 10 * np.log10(np.abs(data_small) + 1e-6)
         self._data_display = data_log
         self._vmin = np.percentile(data_log, 5)
@@ -230,10 +235,17 @@ class PlotsTab(QWidget):
 
         # Mean spectrum
         ax = self.canvas_spectrum.get_ax()
-        spectrum = np.mean(data, axis=0)
+        step = max(1, data.shape[1] // u.MAX_PLOT_POINTS)
+        data_small = data[:, ::step]
+        spectrum = np.mean(data_small, axis=0)
         self._spectrum = spectrum
-        self._freqs = freqs
-        x = freqs if freqs is not None else np.arange(len(spectrum))
+        if freqs is not None:
+            freqs_small = freqs[::step]
+            self._freqs = freqs_small
+            x = freqs_small
+        else:
+            self._freqs = None
+            x = np.arange(len(spectrum))
         self._x_spectrum = x
         ax.plot(x, spectrum, linewidth=0.8, color="cyan")
         self.vline = ax.axvline(x=0, color="red", linewidth=1, alpha=0.7)
@@ -259,7 +271,9 @@ class PlotsTab(QWidget):
 
         # Histogram
         ax = self.canvas_hist.get_ax()
-        flat = data.flatten()
+        step = max(1, data.shape[1] // u.MAX_PLOT_POINTS)
+        data_small = data[:, ::step]
+        flat = data_small.flatten()
         counts, bins, _ = ax.hist(flat, bins=200, color="steelblue", edgecolor="none")
         self._hist_counts = counts
         self._hist_bins = bins

@@ -1,4 +1,6 @@
+import core.utils as u
 import numpy as np
+from core.analyzer import rileva
 from matplotlib.lines import Line2D
 from PySide6.QtWidgets import (
     QDoubleSpinBox,
@@ -13,9 +15,6 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-
-import core.utils as u
-from core.analyzer import rileva
 from ui.widgets.plot_canvas import PlotCanvas
 
 
@@ -90,22 +89,23 @@ class SignalDetectionTab(QWidget):
         soglia = self.spin_soglia.value()
         min_canali = self.spin_min_canali.value()
         freqs = self._freqs
+        step = max(1, data.shape[1] // u.MAX_SIGNAL_CHANNELS)
+        if step > 1:
+            data = data[:, ::step]
+            if freqs is not None:
+                freqs = freqs[::step]
         testo, gruppi, best_group, soglia_val = rileva(data, soglia, min_canali, freqs)
         self.result_text.setPlainText(testo)
-        self.plot_peaks(gruppi, best_group, soglia_val)
+        self.plot_peaks(data, freqs, gruppi, best_group, soglia_val)
 
-    def plot_peaks(self, gruppi, best_group, soglia):
+    def plot_peaks(self, data, freqs, gruppi, best_group, soglia):
         ax = self.canvas_picchi.get_ax()
-        spectrum = np.mean(self._data, axis=0)
-        x = (
-            np.array(self._freqs)
-            if self._freqs is not None
-            else np.arange(len(spectrum))
-        )
+        ax.clear()
+        spectrum = np.mean(data, axis=0)
+        x = np.array(freqs) if freqs is not None else np.arange(len(spectrum))
 
         # spectrum
         ax.plot(x, spectrum, linewidth=1, color="cyan")
-
         # threshold
         ax.axhline(
             soglia,

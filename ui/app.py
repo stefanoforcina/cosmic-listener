@@ -2,19 +2,6 @@ import os
 
 os.environ["QT_API"] = "pyside6"
 
-from PySide6.QtCore import QSettings
-from PySide6.QtGui import QAction, QActionGroup, QIcon, QPalette
-from PySide6.QtWidgets import (
-    QApplication,
-    QFileDialog,
-    QLabel,
-    QMainWindow,
-    QTabWidget,
-    QTextEdit,
-    QVBoxLayout,
-    QWidget,
-)
-
 import core.utils as u
 from core.downloader import start_download
 from core.exporter import (
@@ -28,6 +15,18 @@ from core.exporter import (
     export_sqlite,
 )
 from core.file_manager import get_fil_files
+from PySide6.QtCore import QSettings
+from PySide6.QtGui import QAction, QActionGroup, QIcon, QPalette
+from PySide6.QtWidgets import (
+    QApplication,
+    QFileDialog,
+    QLabel,
+    QMainWindow,
+    QTabWidget,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
+)
 from ui.dialogs.about_dialog import AboutDialog
 from ui.dialogs.guide_dialog import GuideDialog
 from ui.tabs.automatic_tab import AutomaticAnalysisTab
@@ -47,7 +46,7 @@ class App(QMainWindow):
     def __init__(self):
         super().__init__()
         self.set_dark_theme()
-        self.setWindowTitle("Cosmic Listener v1.0.0")
+        self.setWindowTitle("Cosmic Listener")
         self.setWindowIcon(QIcon("images/favicon.ico"))
         self.resize(1200, 800)
         self._wf = None
