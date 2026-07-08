@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
     QLabel,
+    QMessageBox,
     QProgressBar,
     QPushButton,
     QSizePolicy,
@@ -95,18 +96,24 @@ class AutomaticAnalysisTab(QWidget):
         self.input_num.setValue(0)
         row.addWidget(self.input_num)
         row.addSpacing(15)
-        row.addWidget(QLabel("Max file size [MB]"))
-        self.input_size = QSpinBox()
-        self.input_size.setRange(0, 200000)
-        self.input_size.setFixedWidth(80)
-        self.input_size.setValue(0)
-        row.addWidget(self.input_size)
+        row.addWidget(QLabel("Min file size [MB]"))
+        self.input_size_min = QSpinBox()
+        self.input_size_min.setRange(0, 200000)
+        self.input_size_min.setFixedWidth(80)
+        self.input_size_min.setValue(0)
+        row.addWidget(self.input_size_min)
         row.addSpacing(15)
-
+        row.addWidget(QLabel("Max file size [MB]"))
+        self.input_size_max = QSpinBox()
+        self.input_size_max.setRange(0, 200000)
+        self.input_size_max.setFixedWidth(80)
+        self.input_size_max.setValue(0)
+        row.addWidget(self.input_size_max)
+        row.addSpacing(15)
         row.addWidget(QLabel("Target name"))
         self.target_input = QComboBox()
         self.target_input.setEditable(True)
-        self.target_input.setFixedWidth(300)
+        self.target_input.setFixedWidth(250)
         row.addWidget(self.target_input)
         cache_file = u.TARGET_FILE
         if os.path.exists(cache_file):
@@ -272,11 +279,26 @@ class AutomaticAnalysisTab(QWidget):
                 if data:  # salta "All"
                     all_types.append(data)
             params["file-types"] = ",".join(all_types)
+        # Validate file size range
+        if (
+            self.input_size_max.value() > 0
+            and self.input_size_min.value() > self.input_size_max.value()
+        ):
+            QMessageBox.warning(
+                self,
+                "Invalid file size range",
+                "Minimum file size cannot be greater than maximum file size.",
+            )
+            return None
         # Limit
         params["limit"] = 500
-        # Size (MB → GB)
-        if self.input_size.value() > 0:
-            max_gb = self.input_size.value() / 1024
+        # Minimum file size (MB → GB)
+        if self.input_size_min.value() > 0:
+            min_gb = self.input_size_min.value() / 1024
+            params["minSize"] = round(min_gb, 3)
+        # Maximum file size (MB → GB)
+        if self.input_size_max.value() > 0:
+            max_gb = self.input_size_max.value() / 1024
             params["maxSize"] = round(max_gb, 3)
         # Data type
         data_type = self.data_type.currentText()

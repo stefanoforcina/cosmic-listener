@@ -1,11 +1,10 @@
 import os
 
-import requests
-from PySide6.QtWidgets import QApplication
-
 import core.utils as u
+import requests
 from core.analyzer import analyze_file
 from core.utils import load_downloaded, save_downloaded
+from PySide6.QtWidgets import QApplication
 
 
 def start_download(self):
@@ -26,7 +25,8 @@ def start_download(self):
         return
     files = data.get("data", [])
     total = len(files)
-    max_size = self.tab_auto.input_size.value()
+    max_size = self.tab_auto.input_size_max.value()
+    min_size = self.tab_auto.input_size_min.value()
     max_files = self.tab_auto.input_num.value()
     downloaded_set = load_downloaded()
     os.makedirs("downloads", exist_ok=True)
@@ -36,16 +36,16 @@ def start_download(self):
         filename = file_url.split("/")[-1]
         real_size = file.get("size", 0) / (1024 * 1024)
         # Too small
-        if real_size < 5:
+        if min_size > 0 and real_size < min_size:
             self.tab_auto.log.append(
-                f"{i}/{total} {u.WARN} Too short ({filename} | {real_size:.1f} MB)"
+                f"{i}/{total} {u.WARN} Too small ({filename} | {real_size:.1f} MB)"
             )
             QApplication.processEvents()
             continue
         # Too large
         if max_size > 0 and real_size > max_size:
             self.tab_auto.log.append(
-                f"{i}/{total} {u.WARN} Too long ({filename} | {real_size:.1f} MB)"
+                f"{i}/{total} {u.WARN} Too large ({filename} | {real_size:.1f} MB)"
             )
             QApplication.processEvents()
             continue
