@@ -1,6 +1,7 @@
 import json
 import os
 
+import core.utils as u
 import requests
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -18,8 +19,6 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-
-import core.utils as u
 
 
 class AutomaticAnalysisTab(QWidget):
@@ -177,7 +176,7 @@ class AutomaticAnalysisTab(QWidget):
         time_row.addSpacing(15)
         time_row.addWidget(QLabel("End Time [MJD]"))
         self.mjd_range = QDoubleSpinBox()
-        self.mjd_range.setRange(0, 20000)
+        self.mjd_range.setRange(0, 200000)
         self.mjd_range.setDecimals(6)
         self.mjd_range.setFixedWidth(150)
         time_row.addWidget(self.mjd_range)
